@@ -24,10 +24,24 @@
 
 ## 环境要求
 
-- macOS 14.0+
-- Swift 6.0+（Xcode 或 Xcode Command Line Tools）
+- **系统版本**：macOS 14.0（Sonoma）及以上
+- **CPU 架构**：当前 [Releases](https://github.com/Qka6666/LiteTools/releases) 安装包为 **Apple Silicon（`arm64`）** 构建；如需源码编译或打通用包，需 Swift 6.0+（Xcode 或 Xcode Command Line Tools）
 
-## 构建与安装
+## 安装与使用
+
+### 方式一：直接下载安装包（推荐）
+
+1. 前往 [Releases 页面](https://github.com/Qka6666/LiteTools/releases) 下载最新版 `LiteTools-v*.zip` 并解压，将 `LiteTools.app` 拖入 `/Applications`。
+2. **首次打开解除 Gatekeeper 拦截（必看）**：
+   由于本应用未购买 Apple Developer ID 进行官方公证，从浏览器、微信或飞书下载后会被 macOS 加上 `com.apple.quarantine` 隔离属性，直接双击可能提示「无法打开」或「已损坏」。请在终端执行一次以下命令后即可正常双击启动：
+
+   ```zsh
+   xattr -dr com.apple.quarantine /Applications/LiteTools.app
+   ```
+
+3. 启动后菜单栏会出现闪电图标（⚡️），默认按 **`⌘ + Space`** 呼出搜索框（若与系统「聚焦搜索」冲突，可在「系统设置 → 键盘 → 键盘快捷键 → 聚焦」中关闭聚焦快捷键，或在 LiteTools「偏好设置…」中修改热键）。
+
+### 方式二：从源码构建
 
 ```zsh
 git clone https://github.com/Qka6666/LiteTools.git
@@ -35,7 +49,7 @@ cd LiteTools
 ./build.sh
 ```
 
-构建完成后会生成 `dist/LiteTools.app`（release 编译 + ad-hoc 签名），拖入 `/Applications` 即可使用：
+构建完成后会生成 `dist/LiteTools.app`（release 编译 + ad-hoc 签名），安装到应用程序目录并启动：
 
 ```zsh
 rm -rf /Applications/LiteTools.app
@@ -43,7 +57,8 @@ ditto dist/LiteTools.app /Applications/LiteTools.app
 open /Applications/LiteTools.app
 ```
 
-> 若系统自带「聚焦搜索」也占用了 `⌘ + Space`，可在「系统设置 → 键盘 → 键盘快捷键 → 聚焦」中关闭聚焦快捷键，或在 LiteTools「偏好设置…」里录制其他全局热键。
+> 如需构建兼容 **Apple Silicon + Intel（Universal Binary）** 的通用安装包，可将 `build.sh` 中的构建命令改为：
+> `swift build -c release --arch arm64 --arch x86_64`
 
 ## 项目结构
 
