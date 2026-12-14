@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-page-node-id="VzrsVuW9rvav1rTfpr5rMa">
+<head data-page-node-id="uJp0bCmF5MR3wMeSRAq0Ph">
+    <meta charset="UTF-8" data-page-node-id="kx66D3rXUBWerSkm8jp6Ra">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="1OZOo8QSWwAK3XcOgAo3Gm">
+    <title>JSON 处理工具</title>
+    <link rel="stylesheet" href="lib/index.css" data-page-node-id="PbMDP2fy2uFO8eJpllC8UH">
+</head>
+<body data-page-node-id="FxrTIr0WDIWNJKWaLMYeOp">
+<div class="app" id="app" data-page-node-id="VCMpP24bVXAUFfu8gudOGy">
+
+    <!-- ===================== 首页：功能清单 ===================== -->
+    <section class="view view-home" id="view-home" data-page-node-id="eOeiNhM1j0tPTf1PrkA1fO">
+        <div class="home-inner" data-page-node-id="qgbtJAoarqWzjfkVFhdEE2">
+            <div class="home-main" data-page-node-id="BOVZm702nlds9lq6DIvl3n">
+            <header class="home-hero" data-page-node-id="3WKhqfiUfzphTyUHLyaRlN">
+                <h1 class="home-greet" id="homeGreet" data-page-node-id="ZRKuEXvkViaZ4RdJ2q8US8"></h1>
+            </header>
+
+            <p class="home-sub" data-page-node-id="5Quv76sZKoRLZX8zUWKEfR">选择一个功能开始</p>
+
+            <div class="card-grid" data-page-node-id="YYAQqDeousTl49mnrDXtlp">
+                <button class="feature-card" type="button" data-nav="format" data-page-node-id="UbfuQeEnY8qrgI2FJyZZDe">
+                    <span class="fc-icon" data-page-node-id="Fhqno1v4HXl5f2qafu7kNt">{ }</span>
+                    <span class="fc-body" data-page-node-id="2XZNPC9BcKdZHbyNC0kvNu">
+                        <span class="fc-title" data-page-node-id="iMHqikKKOTQRIfb7D4QGL4">JSON 格式化</span>
+                        <span class="fc-desc" data-page-node-id="cB4x3AmyV4g1aDMrijTDR5">格式化 · 压缩 · 转义 · 修复 · 过滤</span>
+                    </span>
+                    <span class="fc-enter" data-page-node-id="oqGEQQUKPjomwtKKqnqNV2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="svwuisiBW6lD0QLdN2jGyi"><path d="M5 12h14M13 6l6 6-6 6" data-page-node-id="89TuAvXi40VMmH6x5EEUfI"/></svg>
+                    </span>
+                </button>
+                <button class="feature-card" type="button" data-nav="compare" data-page-node-id="q22CuLbVYboYhJCjoz4QnV">
+                    <span class="fc-icon" data-page-node-id="MvJkETSL0ErRTy5VyENpNl">⟷</span>
+                    <span class="fc-body" data-page-node-id="Ngi0KAVZAWlpDNmpDwtB49">
+                        <span class="fc-title" data-page-node-id="UYYovhkAXBfX89wsO1NlfD">JSON 对比</span>
+                        <span class="fc-desc" data-page-node-id="XOjUXufWgx2x94r9ZrJ6jC">左右对照差异 · 自动排序比对</span>
+                    </span>
+                    <span class="fc-enter" data-page-node-id="TpgwL4phZm7jyOw2aAVZrf">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="w9vkvpC1I6lEUxYztGrfkv"><path d="M5 12h14M13 6l6 6-6 6" data-page-node-id="DtX3nrGssHDSYfAJ6ibdop"/></svg>
+                    </span>
+                </button>
+            </div>
+            </div>
+
+            <blockquote class="home-quote" id="homeQuote" data-page-node-id="LLM6DtdgNDlASxcfezJ5uF">
+                <span class="hq-mark" data-page-node-id="CcnRKc1ts56ZkmMbY93pgu">“</span>
+                <span class="hq-text" data-page-node-id="c31kwe120hLJNoOLaq9ytf"></span>
+                <cite class="hq-from" data-page-node-id="kEo9xbUndYEWRfrux8B9cQ"></cite>
+            </blockquote>
+        </div>
+    </section>
+
+    <!-- ===================== 格式化视图：源 → 转换台 → 结果 ===================== -->
+    <section class="view view-format" id="view-format" data-page-node-id="s9bxqzJU7JhhTN3sHBV6Zb">
+    <div class="fmt-toolbar" data-page-node-id="GDlpDHDia80ontbzQGlIxt">
+        <div class="mode-switch" role="tablist" aria-label="功能切换">
+            <button class="mode-tab active" type="button" data-nav="format">JSON 格式化</button>
+            <button class="mode-tab" type="button" data-nav="compare">JSON 对比</button>
+        </div>
+    </div>
+    <main class="work" data-page-node-id="lElZ866LzS2JPHN2CWX7L8">
+
+        <!-- 源 JSON -->
+        <section class="pane pane-source" data-page-node-id="8L0F3ZK1D7G14rWyaOKGqK">
+            <div class="pane-head" data-page-node-id="DPs8FTogzWlwWpTEygEwbW">
+                <span class="pane-title" data-page-node-id="5hfvOgxEJHQQJFhsj7VPBq"><i class="lvdot in" data-page-node-id="amgSFOHM9P3M00UOGw4sT0"></i>源 JSON <span class="pane-sub" data-page-node-id="oJPdMFgZnvqWJGRMOSiBWC">原文保留 · 自动快照</span></span>
+                <div class="pane-actions" data-page-node-id="XDV3IpIvGNikYZs2qUOlX9">
+                    <button class="mini icon" type="button" id="btnFindSource" title="在源文本中查找 (Ctrl+F)" data-page-node-id="v5PzLsOORT3Y3FQ4B1sCKx">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" data-page-node-id="kFwyqEBBsIkGXl50wyKq7q"><circle cx="11" cy="11" r="7" data-page-node-id="H0FJvsfyh1fyRzK1rJrJDU"/><path d="M20 20l-3.5-3.5" data-page-node-id="MCiFweFFiitVqFqUkoTGVF"/></svg>
+                    </button>
+                    <button class="mini" type="button" id="btnCopySource" title="复制源文本 / 压缩 JSON" data-page-node-id="ef5kHhek94EqrZICsVNOQ7">复制 ▾</button>
+                    <button class="mini" type="button" id="btnClear" data-page-node-id="YpJulemqHvB9fcEGjAq7AT">清空</button>
+                </div>
+            </div>
+
+            <div class="find-bar" id="findSource" data-page-node-id="fT22iaJGENb1Bn9Bm9e5sv">
+                <input class="find-input" id="findSourceInput" type="text" placeholder="在源文本中查找…" spellcheck="false" autocomplete="off" data-page-node-id="nMWLFFKpaVvvOOfmoLZ13S">
+                <span class="find-count" id="findSourceCount" data-page-node-id="OEAkdM3PKuMZsHBIBsi4Ew">0/0</span>
+                <button class="mini icon" type="button" data-find="prev" title="上一个 (Shift+Enter)" data-page-node-id="04wJ6vJU2dOhIJt4Q5eErK">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="ob510mrwQJ5jGJISiRxZAt"><path d="M18 15l-6-6-6 6" data-page-node-id="SyTwJGqoJcbWxZGw48mJLg"/></svg>
+                </button>
+                <button class="mini icon" type="button" data-find="next" title="下一个 (Enter)" data-page-node-id="HrsqE3FMcTo1iniSi99RWW">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="dzReb6x47isas3p4xucedF"><path d="M6 9l6 6 6-6" data-page-node-id="GrNyRCxVvIN3H8PGHCcjU3"/></svg>
+                </button>
+                <button class="mini icon" type="button" data-find="close" title="关闭 (Esc)" data-page-node-id="TtO3IYYtaSeW1GOcXjOqqQ">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" data-page-node-id="BC8bWDZ1mzsd8LQOQHnoyf"><path d="M18 6L6 18M6 6l12 12" data-page-node-id="rEFIXA8ie3B3uzF64dzT9x"/></svg>
+                </button>
+            </div>
+
+            <div class="pane-body" data-page-node-id="AKE6AUGOiZbvDFiwys1DH5">
+                <div class="source-wrap" data-page-node-id="Uszv3Zehrjs5VXhhQzBAsN">
+                    <div class="src-hl" id="srcHl" aria-hidden="true"></div>
+                    <textarea id="src" spellcheck="false" autocomplete="off" placeholder="在此粘贴 JSON 内容…"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- 转换操作条 -->
+        <aside class="rail" data-page-node-id="5jqCb4ZlUOZKYsp2OO4ODL">
+            <span class="rail-group" data-page-node-id="ZDEQKsjfwkfE8ZZIZDWWtj">JSON</span>
+
+            <button class="rail-item primary" type="button" data-action="format" title="格式化 (Ctrl+Enter)" data-page-node-id="L51XpDcMcwBQJ7yNr8lw6p">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="57rMNH3fSsUrRkfBjAlrG1"><polyline points="16 18 22 12 16 6" data-page-node-id="rSmlgwy30w6oPicCdRMVl8"/><polyline points="8 6 2 12 8 18" data-page-node-id="HCfHQp5AqGUCIY76GlSVjb"/></svg>
+                <span class="rt" data-page-node-id="FGZpIuyGSmY6q4S4fBEhYn">格式化</span>
+            </button>
+
+            <button class="rail-item" type="button" data-action="minify" title="压缩为一行" data-page-node-id="XYVXdt5n40dAQfeerkSt3e">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="AQs4QyOJzMMZiDVBBrtO2Q"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M16 21v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" data-page-node-id="FKvLRsvExwobjmr7R5XTP6"/></svg>
+                <span class="rt" data-page-node-id="x5pAVRAjBFSsnjt4aOCn2C">压缩</span>
+            </button>
+
+            <button class="rail-item" type="button" data-action="repair" title="修复非标准 JSON（注释/单引号/尾逗号/无引号键）" data-page-node-id="m4DR1sf9NM9qWSzv71xLHE">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="0vY24qZsXhWQ7HmauIAFHi"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" data-page-node-id="Hzq9T5csC84clwlC5TtZRv"/></svg>
+                <span class="rt" data-page-node-id="mKzDitfc8JglrtfkO0BqQh">修复</span>
+            </button>
+
+            <span class="rail-group" data-page-node-id="Bqk3DoOIro7ksPscm72Kfj">字符串</span>
+
+            <button class="rail-item" type="button" data-action="escape" title="JSON 转义（\\ \" \n 等）" data-page-node-id="fq6xSBFjsKV1aZOWxZaMGG">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" data-page-node-id="IFNvSZDPhccrC5Ia4wHH0W"><path d="M8.5 5L17 19" data-page-node-id="8uk5jRc9iUayiEjwKCuGvc"/><path d="M12 5H6M21 19h-6" data-page-node-id="VIwJG42DOGtv6eUoDNYboj"/></svg>
+                <span class="rt" data-page-node-id="QlOm7cK4ATYjtzQKbbwyYN">转义</span>
+            </button>
+
+            <button class="rail-item" type="button" data-action="unescape" title="JSON 去转义" data-page-node-id="dGQcLtEb8EsJ2EKoXViTgL">
+                <svg class="flip" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" data-page-node-id="WA8JsNa05eKxdSy8BHHGWQ"><path d="M8.5 5L17 19" data-page-node-id="DKjaH97ElhEbQj43MaGfB0"/><path d="M12 5H6M21 19h-6" data-page-node-id="7o2bhe25MoM5wEjGGGvmBx"/></svg>
+                <span class="rt" data-page-node-id="2yfHUXZOXyqns7CIoxGufD">去转义</span>
+            </button>
+
+            <button class="rail-item" type="button" data-action="urlEncode" title="URL 编码" data-page-node-id="fdGT6rTRzXfNfDL88tCnQZ">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="CpnBz2aIxPjl9VbgmywEfN"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" data-page-node-id="cf4k2lFHOAbNN62zjJovHk"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" data-page-node-id="4vTGIvDjBy9fBxbO4naSCy"/></svg>
+                <span class="rt" data-page-node-id="mEjdtwte2KBuC1HytDhNOD">URL 编码</span>
+            </button>
+
+            <button class="rail-item" type="button" data-action="urlDecode" title="URL 解码" data-page-node-id="RZFfiGXkJaMGAZHlT4eTQd">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="c7peAbcyU7LV27wsW2Lv4a"><path d="M15 7h2a5 5 0 0 1 0 10h-2" data-page-node-id="xRxWlb2C4Ill9OUWktSdrv"/><path d="M9 17H7a5 5 0 0 1 0-10h2" data-page-node-id="SY08VPbfNI2rgmLx2EwDLO"/></svg>
+                <span class="rt" data-page-node-id="ahhoABepCgPRAJM31IPnAd">URL 解码</span>
+            </button>
+
+            <button class="rail-item" type="button" data-action="cn2Unicode" title="中文 → Unicode" data-page-node-id="R9Dq5sw5MR5OR77Dn2ymbv">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="SPBjP627CicjjXv0vLjhkV"><path d="M8 3l-5 5 5 5" data-page-node-id="NxEaqrFb9JoXjJdQXSXIl0"/><path d="M16 21l5-5-5-5" data-page-node-id="YHM75UAGX1DaHPzLWCfmOh"/><path d="M3 8h18" data-page-node-id="vDAcfCBfZXQb2WXVitBRXB"/><path d="M3 16h18" data-page-node-id="g5xinomm1pupAzzOGl3wKK"/></svg>
+                <span class="rt" data-page-node-id="jbwRAcUlltS6JNQpBBS2xO">中文→Unicode</span>
+            </button>
+
+            <button class="rail-item" type="button" data-action="unicode2Cn" title="Unicode → 中文" data-page-node-id="9zGHlK1sVmI3BBF5gn4Ndq">
+                <svg class="flip" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="9RkatYjNJ5eztkas9O6mqc"><path d="M8 3l-5 5 5 5" data-page-node-id="louMGddfzrBUgPpf797dqp"/><path d="M16 21l5-5-5-5" data-page-node-id="m3yptpvZROIKF4Gj4kwkN4"/><path d="M3 8h18" data-page-node-id="Kc43BRblMBo3Lbjn7ngjZW"/><path d="M3 16h18" data-page-node-id="pETANUa0YmJy8GloazNdNs"/></svg>
+                <span class="rt" data-page-node-id="QWz5XjL4SBPx6SDR4nso2Y">Unicode→中文</span>
+            </button>
+
+            <div class="rail-arrow" data-page-node-id="Mefw1WYAKlyssz2p212u0K">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="daCQPOxenZmBeQBs2t9XEM"><path d="M5 12h14M13 6l6 6-6 6" data-page-node-id="xYY5ZCo71gyMRqMESJIyY5"/></svg>
+            </div>
+            <div class="rail-hint" data-page-node-id="3Vh9q1Tj8b4BT4zp4sJCjV">结果写入右侧<br data-page-node-id="envLUhIKsBDFWsb0PapimJ">不破坏原文</div>
+        </aside>
+
+        <!-- 结果 -->
+        <section class="pane pane-result" data-page-node-id="uBRFT3FKYntm7QYoBkYGnt">
+            <div class="pane-head" data-page-node-id="S0Irejdi3Nu956e5tmzKCr">
+                <span class="pane-title" data-page-node-id="CUVXSPlIU7H592xuPjSoGQ"><i class="lvdot out" data-page-node-id="KiCVfSQVWNjeEEFxisfsvv"></i>结果 <span class="pane-sub" id="resultMode" data-page-node-id="OJb57zV5stHdHB4hifXUH9">JSON 视图</span></span>
+                <div class="pane-actions" data-page-node-id="OTTYcG75HchWzBHXUmowI3">
+                    <button class="mini icon" type="button" id="btnFindResult" title="在结果中查找 (Ctrl+F)" data-page-node-id="1ueXVGGuWJ4LtMVcX93NFz">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" data-page-node-id="PsFd8fK6BLOj7QViRj19lT"><circle cx="11" cy="11" r="7" data-page-node-id="sV9IE2nWSsRM3vcz1Oh0Xs"/><path d="M20 20l-3.5-3.5" data-page-node-id="tLyXd5sVHh1UlWCUodCJ0A"/></svg>
+                    </button>
+                    <button class="mini icon" type="button" id="btnFullscreen" title="全屏查看结果 (Ctrl+Shift+F)" data-page-node-id="su5lQDV2IW2Zmse0RbERNw">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="imrOT283OoaDhS35gbLNaf"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" data-page-node-id="ieZmbe9UvSscp4dR2OD15X"/></svg>
+                    </button>
+                    <button class="mini" type="button" id="btnCopyResult" title="复制当前格式化结果" data-page-node-id="ihmL0jEjgkO0C7Bp78YdSN">复制结果</button>
+                    <button class="mini" type="button" id="btnCopyCompact" title="复制压缩后的单行 JSON" data-page-node-id="Vk3PgclUbZhZYzpslnNTX3">复制压缩</button>
+                    <button class="mini" type="button" id="btnExport" title="导出为文件 (Ctrl+S)" data-page-node-id="PHlySHkuUOb6MBhGdBi96S">导出</button>
+                    <button class="mini primary" type="button" id="btnApply" title="将结果写回左侧输入" data-page-node-id="N7tkAgUjaXIKVRFNmmFujy">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="EoB1REibCmXTKGQMPKfQCU"><path d="M19 12H5M11 18l-6-6 6-6" data-page-node-id="8wiUMtYEA5Zyo4KF1FoEeE"/></svg>
+                        应用到输入
+                    </button>
+                </div>
+            </div>
+
+            <div class="find-bar" id="findResult" data-page-node-id="s918HHgRdfBmbfQgI7J52i">
+                <input class="find-input" id="findResultInput" type="text" placeholder="在结果中查找…" spellcheck="false" autocomplete="off" data-page-node-id="I0lhgHZBt7yvVjL9HsbmqN">
+                <span class="find-count" id="findResultCount" data-page-node-id="GJZtYwCpmh9r9ccl0lITRj">0/0</span>
+                <button class="mini icon" type="button" data-find="prev" title="上一个 (Shift+Enter)" data-page-node-id="q2DzIQEpGLoEjdgToQMPnr">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="agqvfNzj9JcO57va1Lhck4"><path d="M18 15l-6-6-6 6" data-page-node-id="QK9Jb0dL3xNpigLfgWLaQJ"/></svg>
+                </button>
+                <button class="mini icon" type="button" data-find="next" title="下一个 (Enter)" data-page-node-id="gPFu5dTyOXaUP4w39AqlUc">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="zYiyMId9MabTftbuboq6IG"><path d="M6 9l6 6 6-6" data-page-node-id="i9WoLjGwf09tTmgbIPKeTn"/></svg>
+                </button>
+                <button class="mini icon" type="button" data-find="case" title="区分大小写" data-page-node-id="escjsUBrYYvxJcJXkL0b51">Aa</button>
+                <button class="mini icon" type="button" data-find="close" title="关闭 (Esc)" data-page-node-id="jhCvutUgM49X18as9SrFew">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" data-page-node-id="OBQmyp7L5C5EPPABmQ95QK"><path d="M18 6L6 18M6 6l12 12" data-page-node-id="CKbrBv0uKr7LUXPP8B1nmq"/></svg>
+                </button>
+            </div>
+
+            <div class="result-error" id="resultError" data-page-node-id="k6vBcKa5jGG5AhN178pP2A">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" data-page-node-id="cdQTm0bdyTEQYSCCJqlvvg"><circle cx="12" cy="12" r="9" data-page-node-id="RAm98kQputzcyVJjEPp9Jy"/><path d="M12 8v5M12 16h.01" data-page-node-id="NkAxQuuYgBQgUFMbzhl072"/></svg>
+                <div class="err-body" data-page-node-id="YmCk67Z1NFDZPSB4IFeFLa">
+                    <div class="err-title" id="resultErrorMsg" data-page-node-id="SuPjcp5Nv6uDElEEb5zJol"></div>
+                    <div class="err-detail" id="resultErrorDetail" data-page-node-id="vp1BAWfObaTTRlkoQidR0o"></div>
+                </div>
+                <button class="mini hidden" type="button" id="btnLocateError" title="定位到源文本出错位置" data-page-node-id="dd68gcgt0HDFgHISg1JAj2">定位</button>
+            </div>
+
+            <div class="pane-body" data-page-node-id="wFWtxyljdyhqXdHNBRXV9c">
+                <div class="result-scroll" id="result" data-page-node-id="4CXYpmyNHiK3sWXCKc0TLU"></div>
+                <div class="empty show" id="empty" data-page-node-id="HYN3AQosoVmRFsoRrCDJYL">
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="wEg8F0ssoyN4SDynQZCD0m"><polyline points="16 18 22 12 16 6" data-page-node-id="Dqj69qiC0U2gBE88ALweJW"/><polyline points="8 6 2 12 8 18" data-page-node-id="F4CSAQ71iZL1aY8RpAruZk"/></svg>
+                    <div class="tip" data-page-node-id="5AzAYpviugvR1gaVSKX2oo">左侧粘贴 JSON 后，这里会显示格式化结果</div>
+                    <div class="sub" data-page-node-id="jLjHIWNsEGTlj1Vo3ZX4zg">支持非标准 JSON（注释 / 单引号 / 尾逗号 / 无引号键）</div>
+                    <button class="mini" type="button" id="btnEmptySample" data-page-node-id="zP1Mmvl4JOG0MITrC9TOcW">加载示例</button>
+                </div>
+            </div>
+
+            <!-- JS 过滤 -->
+            <div class="filter-bar" data-page-node-id="HC90pDwtwRBFop2kvZp3Ts">
+                <span class="filter-label" data-page-node-id="3VB2IlXPkK3kf4nvlGbEdL">JS 过滤</span>
+                <input class="filter-input" id="filterInput" type="text" spellcheck="false" autocomplete="off"
+                       placeholder="this  /  .key.subkey  /  [0][1]  /  .map(x =&gt; x.val)" data-page-node-id="ehoPtvTrmub5Rwaxr1VWo2">
+                <button class="mini icon" type="button" id="btnClearFilter" title="清除表达式" data-page-node-id="C64A9n5L6RE19o4fQeYDpE">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" data-page-node-id="37D6OTOBVbtCy33ZfM7VHS"><path d="M18 6L6 18M6 6l12 12" data-page-node-id="AWFAHjqGw5aeMV2i7yVSXT"/></svg>
+                </button>
+            </div>
+            <div class="filter-out" id="filterOut" data-page-node-id="VHHjXi5eVV7PdCHxIASInZ"></div>
+        </section>
+
+    </main>
+    </section>
+
+    <!-- ===================== 对比视图 ===================== -->
+    <section class="view view-compare" id="view-compare" data-page-node-id="Fo0RSCIPKQy3TzMi1rkAyz">
+        <div class="cmp-toolbar" data-page-node-id="qfqPqYDPm3sHeAaVDRr8uG">
+            <div class="mode-switch" role="tablist" aria-label="功能切换">
+                <button class="mode-tab" type="button" data-nav="format">JSON 格式化</button>
+                <button class="mode-tab active" type="button" data-nav="compare">JSON 对比</button>
+            </div>
+            <span class="cmp-rule" title="使用规则" data-page-node-id="XtMuXvKIU6gHyJpZSXTFKS">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="YhXIZzv3x4ZPXT2Z2BnPeF"><circle cx="12" cy="12" r="9" data-page-node-id="x8e5JKrWeahxfWTzqKjEc8"/><path d="M12 16v-4M12 8h.01" data-page-node-id="HT9urGBFwGo4wI90dYHtQ7"/></svg>
+                对比规则
+            </span>
+            <div class="spacer" data-page-node-id="MFrE29IJCSLhS2M0b15uqX"></div>
+            <button class="mini" type="button" id="btnCmpClear" data-page-node-id="yNfJZsqrcUG8UQqWBhiwKi">清空</button>
+            <button class="mini primary" type="button" id="btnCmpRun" data-page-node-id="MBMInqyGoRCZ8IjErpmcva">开始对比</button>
+        </div>
+
+        <div class="cmp-inputs" data-page-node-id="Vb0e8wc3R3FmAmKq2ICqQh">
+            <div class="cmp-col" data-page-node-id="5eDfmTffMjgjNRI9dNzTRD">
+                <div class="cmp-col-head" data-page-node-id="HfyUdLHeHHM5D1xmM3iZlC"><i class="lvdot in" data-page-node-id="sc4hZrWNwBTHA89k8fsxO9"></i>左侧 JSON (A)</div>
+                <div class="cmp-editor" data-side="left" data-page-node-id="ymg6iSgYMofafOzrz8kTHD">
+                    <div class="cm-host" id="cmpLeftHost" data-page-node-id="kj2HIADR7oe2pX0C5e9JFm"></div>
+                </div>
+            </div>
+            <div class="cmp-flow" title="对比流向 A → B" data-page-node-id="4bsM25fCofujB4Tptgs0Lw">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="zKYgH0FphTU3asTAc4aMCh"><path d="M5 12h14M13 6l6 6-6 6" data-page-node-id="MlTjwUxhvGslGKdjkGCaOi"/></svg>
+            </div>
+            <div class="cmp-col" data-page-node-id="3eixv9xbNMMXPHRgowYboA">
+                <div class="cmp-col-head" data-page-node-id="iw1Bh0aXQvc8Gy3zPtbsUm"><i class="lvdot out" data-page-node-id="q1bOI7sn7R84bcVJGFjV8r"></i>右侧 JSON (B)</div>
+                <div class="cmp-editor" data-side="right" data-page-node-id="xBoBHpfiYkdttspRw4PFhS">
+                    <div class="cm-host" id="cmpRightHost" data-page-node-id="zIMwJ4DOfDMoigOQB7hPu6"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cmp-summary" id="cmpSummary" data-page-node-id="31QrGIKK9v5QzjjbZz0kgz">
+            <span class="cmp-sum-item sorted" data-page-node-id="eW8AWFjc0lDaYfijVHQM43">已自动排序 <b data-page-node-id="nJaUYFBHmlvcuqe0PaMypy">✓</b></span>
+            <button class="cmp-sum-item cmp-filter total active" type="button" data-filter="all" data-page-node-id="eLl2xcKRDZKPshHFoQr7if">共 <b id="cmpTotal" data-page-node-id="zLRHimHUF7ZulRLP9Hwp1x">0</b> 处差异</button>
+            <button class="cmp-sum-item cmp-filter added" type="button" data-filter="added" data-page-node-id="t4domySg0O83Db8YQKciAV">新增 <b id="cmpAdded" data-page-node-id="VLhJIwnwaZFClUCW6kFCBD">0</b></button>
+            <button class="cmp-sum-item cmp-filter removed" type="button" data-filter="removed" data-page-node-id="NkA4mwxX7XzkcgUhSsPcir">缺失 <b id="cmpRemoved" data-page-node-id="A0MyP59yJyp6GSwS8BGoBe">0</b></button>
+            <button class="cmp-sum-item cmp-filter changed" type="button" data-filter="changed" data-page-node-id="btFZXDYdgWVEkUfnC2GAAq">修改 <b id="cmpChanged" data-page-node-id="vd5UvCxaiqe0BBrBF3xOHL">0</b></button>
+            <button class="cmp-sum-item cmp-filter nested" type="button" data-filter="nested" data-page-node-id="CmvvtjqnNFALfBt8chRGA4">深层 <b id="cmpNested" data-page-node-id="VGS8H994FYuA327U7aTAOJ">0</b></button>
+        </div>
+
+        <div class="cmp-drag" id="cmpDrag" title="上下拖动调整结果区高度" data-page-node-id="WRh0lBzfNEvNIXB9ABnxHp"></div>
+
+        <div class="cmp-result-wrap" id="cmpResultWrap" data-page-node-id="BAJWkRuDSA986Y5M5TecUR">
+            <div class="cmp-diff-list" id="cmpDiffList" data-page-node-id="8YTE3yTGSEs0Ggi23uPcv5"></div>
+        </div>
+    </section>
+
+    <!-- ===================== 状态栏 ===================== -->
+    <footer class="statusbar" data-page-node-id="kyCuhpBZOitH90DGheos33">
+        <span class="status-pill idle" id="statusPill" data-page-node-id="yPFtRTZjCzDuYGHRuE9L0H"><i class="dot" data-page-node-id="R7diQdq4k5aOk842xRaN9X"></i><span id="statusText" data-page-node-id="fBwsf4cGegic5urObiSnOr">等待输入</span></span>
+        <span class="stat" id="statText" data-page-node-id="B46vGcmPN3nRAi6gpOF7pD">0 字符 · 0 行</span>
+        <div class="spacer" data-page-node-id="LK70i7l8SXZeBkHCxPulcm"></div>
+        <span class="stat" id="statHint" data-page-node-id="fFnFfFAkwGyyE2tfjyQgzd">Ctrl+Enter 格式化 · Ctrl+F 查找 · Ctrl+Z 撤销</span>
+        <span class="st-sep" data-page-node-id="a258o3HC0uYlxvw08wHRHs"></span>
+        <button class="sb-btn" type="button" id="btnUndo" title="撤销上一步改动 (Ctrl+Z)" data-page-node-id="tAeGIC1I8uZyyqF4fp8NCN">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="gbbT8wb44RrpcI50FpukEq"><path d="M3 7v6h6" data-page-node-id="0yuImsKtqV6E9qDfg67kcn"/><path d="M3.51 13a9 9 0 1 0 2.13-9.36L3 8" data-page-node-id="NP79kjBeIjXe8fJHFukYAW"/></svg>
+            撤销
+        </button>
+        <button class="sb-btn" type="button" id="btnSample" title="载入示例 JSON" data-page-node-id="8IteJE5G05PAHeBJmjVWLt">示例</button>
+        <button class="sb-btn icon" type="button" id="btnTheme" title="切换深浅色主题" aria-label="切换主题" data-page-node-id="yHB4AlsuD0dx8r7QBEn9kX">
+            <svg id="iconSun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="Z10zbfz1W1i9uepz1cDCWr"><circle cx="12" cy="12" r="4" data-page-node-id="SXuE5Hxt70DIxYXmeeulZO"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" data-page-node-id="eZHOM3VFN328iV2IJFwCvV"/></svg>
+            <svg id="iconMoon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" data-page-node-id="hX31x9wAx1OQGxwABQHmHV"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" data-page-node-id="TdjlI8CGv6PsjtWE0rMj7y"/></svg>
+        </button>
+    </footer>
+
+</div>
+
+<div class="popover-menu" id="copyMenu" data-page-node-id="D0KoouG6N1cvyH7vbHHmLW"></div>
+<div class="toast-layer" id="toastLayer" data-page-node-id="lZXFtMyhMLCagdOighFeA1"></div>
+
+<script src="lib/json-highlight.js"></script>
+<script src="lib/quotes.js"></script>
+<script src="lib/json-utils.js"></script>
+<script src="lib/json-diff.js"></script>
+<script src="lib/cm6.min.js"></script>
+<script src="lib/index.js"></script>
+</body>
+</html>
