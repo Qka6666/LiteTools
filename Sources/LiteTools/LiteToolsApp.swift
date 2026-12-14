@@ -174,6 +174,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func handleExecute(_ item: SearchResultItem) {
         switch item {
+        case .calculator(let calc):
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(calc.valueText, forType: .string)
+            hidePanel()
         case .plugin(let plugin):
             hidePanel()
             PluginWindowController.shared.open(plugin)

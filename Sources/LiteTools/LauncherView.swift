@@ -9,6 +9,7 @@ enum LauncherScope: String, CaseIterable {
 }
 
 enum SearchResultItem: Identifiable, Hashable {
+    case calculator(CalculatorResult)
     case plugin(BuiltinPluginItem)
     case app(AppItem)
     case setting(SystemSettingItem)
@@ -17,6 +18,7 @@ enum SearchResultItem: Identifiable, Hashable {
 
     var id: String {
         switch self {
+        case .calculator(let calc): return calc.id
         case .plugin(let item): return "plugin:\(item.id)"
         case .app(let item): return "app:\(item.id)"
         case .setting(let item): return "setting:\(item.id)"
@@ -57,6 +59,9 @@ struct LauncherView: View {
 
     private var results: [SearchResultItem] {
         var items: [SearchResultItem] = []
+        if scope == .all, let calc = CalculatorEngine.evaluate(query) {
+            items.append(.calculator(calc))
+        }
         if scope == .all {
             let matchedPlugins = BuiltinPluginItem.all
                 .map { ($0, $0.matches(query)) }
@@ -93,7 +98,7 @@ struct LauncherView: View {
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(.secondary)
 
-                TextField("搜索应用、文件、系统设置或剪贴板…", text: $query)
+                TextField("搜索应用、文件、系统设置、算式或剪贴板…", text: $query)
                     .textFieldStyle(.plain)
                     .font(.system(size: 18))
                     .focused($isSearchFocused)
@@ -242,6 +247,33 @@ struct LauncherView: View {
     private func resultRow(item: SearchResultItem, isSelected: Bool) -> some View {
         HStack(spacing: 10) {
             switch item {
+            case .calculator(let calc):
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Color.green.opacity(0.18))
+                        .frame(width: 26, height: 26)
+                    Image(systemName: "plus.forwardslash.minus")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.green)
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("= \(calc.valueText)")
+                        .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                        .lineLimit(1)
+                    Text("\(calc.expression) · 回车复制结果")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Text("计算器")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(Color.green)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.green.opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+
             case .plugin(let plugin):
                 Image(nsImage: PluginWindowController.shared.icon(for: plugin))
                     .resizable()
