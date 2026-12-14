@@ -90,6 +90,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(withTitle: "显示 / 隐藏搜索框", action: #selector(toggleFromMenu), keyEquivalent: "")
         menu.addItem(withTitle: "JSON 处理工具", action: #selector(openJsonToolFromMenu), keyEquivalent: "")
+        menu.addItem(withTitle: "OCR 文字识别", action: #selector(openOcrToolFromMenu), keyEquivalent: "")
+        menu.addItem(withTitle: "中英互译", action: #selector(openTranslateToolFromMenu), keyEquivalent: "")
         menu.addItem(withTitle: "剪贴板历史", action: #selector(openClipboardFromMenu), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "刷新应用索引", action: #selector(refreshAppsFromMenu), keyEquivalent: "")
@@ -229,6 +231,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func toggleFromMenu() { togglePanel() }
     @objc private func openJsonToolFromMenu() { PluginWindowController.shared.open(.jsonEdit) }
+    @objc private func openOcrToolFromMenu() { PluginWindowController.shared.open(.ocr) }
+    @objc private func openTranslateToolFromMenu() { PluginWindowController.shared.open(.translate) }
     @objc private func openClipboardFromMenu() { showPanel(scope: .clipboard) }
     @objc private func refreshAppsFromMenu() { scanner.refresh() }
     @objc private func openSettingsFromMenu() { showSettingsWindow() }

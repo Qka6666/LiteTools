@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI OCR 识图</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f7f9fc;
+    --card: #ffffff;
+    --border: #e5e9f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --muted-2: #94a3b8;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --danger: #dc2626;
+    --ok: #059669;
+    --warn-bg: #fffbeb;
+    --warn-bd: #fde68a;
+    --warn-tx: #92400e;
+  }
+  html.dark {
+    --bg: #141821;
+    --panel: #1b212d;
+    --card: #1f2633;
+    --border: #2a3345;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --muted-2: #64748b;
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --danger: #f87171;
+    --ok: #34d399;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --warn-bd: rgba(245, 158, 11, 0.3);
+    --warn-tx: #fcd34d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .app {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部工具栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .modes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .mode-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .mode-btn:hover { background: var(--panel); color: var(--text); }
+  .mode-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: rgba(37, 99, 235, 0.22);
+    font-weight: 600;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .btn:hover { background: var(--panel); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn.primary:hover { background: var(--primary-hover); }
+  .btn.ghost-danger:hover { color: var(--danger); border-color: var(--danger); }
+  .chk-auto {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  /* 提示条 */
+  .notice {
+    margin: 8px 14px 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-bd);
+    color: var(--warn-tx);
+    font-size: 12px;
+    line-height: 1.45;
+    flex-shrink: 0;
+  }
+  .notice.hidden { display: none; }
+  .notice code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.06);
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 11.5px;
+  }
+
+  /* 主工作区 */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .pane {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .pane-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .pane-title { font-weight: 600; color: var(--text); }
+  .pane-meta { font-size: 11px; color: var(--muted-2); }
+  .img-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    position: relative;
+    outline: none;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .img-stage:focus {
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 1.5px rgba(37, 99, 235, 0.35);
+  }
+  .drop-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .img-stage.dragover {
+    background: var(--primary-soft);
+    outline: 2px dashed var(--primary);
+    outline-offset: -6px;
+  }
+  .img-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 6px;
+    object-fit: contain;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  }
+  .drop-placeholder {
+    text-align: center;
+    color: var(--muted);
+    line-height: 1.7;
+    padding: 16px;
+  }
+  .drop-placeholder .big {
+    font-size: 28px;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+  .drop-placeholder .sub {
+    font-size: 11.5px;
+    color: var(--muted-2);
+    margin-top: 4px;
+  }
+  .result-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .result-area {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: var(--card);
+    color: var(--text);
+    font-family: "JetBrains Mono", Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+    font-size: 13px;
+    line-height: 1.62;
+  }
+  .ocr-loading {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px;
+    gap: 14px;
+    z-index: 5;
+  }
+  .ocr-loading-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .ocr-loading-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    animation: ocr-slide 1.25s ease-in-out infinite;
+  }
+  .ocr-loading-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .ocr-spinner {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    animation: ocr-spin 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+  .ocr-timer {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ocr-skel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 2px;
+  }
+  .ocr-skel {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+    background-size: 220% 100%;
+    animation: ocr-shimmer 1.35s ease-in-out infinite;
+  }
+  .ocr-skel.w92 { width: 92%; }
+  .ocr-skel.w84 { width: 84%; }
+  .ocr-skel.w76 { width: 76%; }
+  .ocr-skel.w62 { width: 62%; }
+  .ocr-skel.w48 { width: 48%; }
+  @keyframes ocr-spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes ocr-slide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+  }
+  @keyframes ocr-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+  .result-ft {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 11px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .status-ok { color: var(--ok); font-weight: 600; }
+  .status-err { color: var(--danger); font-weight: 500; }
+
+  /* 底部历史条 */
+  .history-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .history-lbl {
+    font-size: 11.5px;
+    color: var(--muted-2);
+    flex-shrink: 0;
+  }
+  .hist-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 11.5px;
+    cursor: pointer;
+    max-width: 180px;
+    flex-shrink: 0;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .hist-chip:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .hist-chip img {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .hist-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hist-clear {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--muted-2);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .hist-clear:hover { color: var(--danger); }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div id="modes" class="modes">
+      <button type="button" class="mode-btn active" data-mode="plain">提取纯文字</button>
+      <button type="button" class="mode-btn" data-mode="layout">保留排版</button>
+      <button type="button" class="mode-btn" data-mode="table">表格转 Markdown</button>
+      <button type="button" class="mode-btn" data-mode="translate">识别并翻译</button>
+    </div>
+    <div class="top-actions">
+      <label class="chk-auto" title="识别成功后自动写入剪贴板">
+        <input id="autoCopyChk" type="checkbox" checked />
+        <span>自动复制</span>
+      </label>
+      <button id="captureBtn" type="button" class="btn">截图识别</button>
+      <button id="pickBtn" type="button" class="btn">选择图片</button>
+      <button id="runBtn" type="button" class="btn primary" disabled>重新识别</button>
+      <input id="fileInput" type="file" accept="image/*" class="hidden" />
+    </div>
+  </div>
+
+  <div id="cfgNotice" class="notice hidden">
+    尚未在后台配置 API Key：请开发者或管理员打开 Web 后台 <code>我的插件 → AI OCR 识图 → 后台参数</code>，填写 <code>AI 接口地址</code>、<code>API Key</code> 与 <code>视觉模型 ID</code> 保存即可即时生效（无需重新发版）。
+  </div>
+
+  <div class="workspace">
+    <div class="pane">
+      <div class="pane-hd">
+        <span class="pane-title">原图预览</span>
+        <span id="imgMeta" class="pane-meta">支持截图直达 / Ctrl+V / 拖拽</span>
+      </div>
+      <div id="imgStage" class="img-stage" tabindex="0" title="点击此处聚焦后按 Ctrl/Cmd+V 粘贴图片，或拖入图片">
+        <img id="previewImg" class="hidden" alt="OCR 原图" />
+        <div id="dropHint" class="drop-placeholder">
+          <div class="big">⬚</div>
+          <div><strong>点击此处按 Ctrl/Cmd+V 粘贴图片</strong></div>
+          <div class="sub">也支持拖入图片，或点击上方「截图识别」框选屏幕</div>
+          <div class="drop-actions">
+            <button id="pasteClipBtn" type="button" class="btn primary">从剪贴板读取</button>
+            <button id="stagePickBtn" type="button" class="btn">选择图片文件</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-hd">
+        <span class="pane-title">识别结果</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span id="elapsedMeta" class="pane-meta"></span>
+          <button id="copyBtn" type="button" class="btn" style="height:24px;padding:0 9px">复制文本</button>
+        </div>
+      </div>
+      <div class="result-body">
+        <textarea id="resultBox" class="result-area" placeholder="识别结果将显示在这里（可直接编辑后复制）…"></textarea>
+        <div id="ocrLoading" class="ocr-loading hidden" aria-live="polite">
+          <div class="ocr-loading-bar"></div>
+          <div class="ocr-loading-head">
+            <span class="ocr-spinner"></span>
+            <span id="ocrLoadingText">正在识别文字，请稍候…</span>
+            <span id="ocrTimer" class="ocr-timer">0.0s</span>
+          </div>
+          <div class="ocr-skel-list">
+            <div class="ocr-skel w92"></div>
+            <div class="ocr-skel w76"></div>
+            <div class="ocr-skel w84"></div>
+            <div class="ocr-skel w62"></div>
+            <div class="ocr-skel w48"></div>
+          </div>
+        </div>
+      </div>
+      <div class="result-ft">
+        <span id="statusText">等待图片输入</span>
+        <span id="charCount">0 字符</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="historyBar" class="history-bar">
+    <span class="history-lbl">最近识别：</span>
+    <span id="historyEmpty" class="history-lbl" style="opacity:.7">暂无记录</span>
+    <div id="historyList" style="display:flex;align-items:center;gap:6px"></div>
+    <button id="clearHistBtn" type="button" class="hist-clear hidden">清空</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="./config.js"></script>
+<script>
+(function () {
+  const api = window.cctools || window.utools
+  const DEV = window.AI_OCR_DEV_CONFIG || {}
+  const HIST_DOC_ID = 'ai-ocr:history'
+  const MAX_HISTORY = 12
+
+  const PROMPTS = {
+    plain: '请准确提取图片中的全部文字，不要添加任何解释、前缀、后缀或 Markdown 代码块包裹。直接输出识别出的文字。',
+    layout: '请准确提取图片中的全部文字，并尽量保留原始段落、换行、缩进和列表结构。不要添加任何解释或多余说明。',
+    table: '请识别图片中的内容，若包含表格请严格转换为标准 Markdown 表格；普通文字保持原样。不要添加额外解释。',
+    translate: '请识别图片中的文字，并将其自然准确地翻译为简体中文。若原文已是中文，则整理并润色为清晰易读的文本。直接输出最终结果。',
+  }
+
+  const state = {
+    mode: 'plain',
+    imageDataUrl: '',
+    compressedDataUrl: '',
+    running: false,
+    history: [],
+    adminValues: {},
+    adminSecrets: {},
+  }
+
+  const el = {
+    modes: document.getElementById('modes'),
+    autoCopyChk: document.getElementById('autoCopyChk'),
+    pickBtn: document.getElementById('pickBtn'),
+    runBtn: document.getElementById('runBtn'),
+    fileInput: document.getElementById('fileInput'),
+    cfgNotice: document.getElementById('cfgNotice'),
+    imgStage: document.getElementById('imgStage'),
+    previewImg: document.getElementById('previewImg'),
+    dropHint: document.getElementById('dropHint'),
+    imgMeta: document.getElementById('imgMeta'),
+    resultBox: document.getElementById('resultBox'),
+    ocrLoading: document.getElementById('ocrLoading'),
+    ocrLoadingText: document.getElementById('ocrLoadingText'),
+    ocrTimer: document.getElementById('ocrTimer'),
+    copyBtn: document.getElementById('copyBtn'),
+    elapsedMeta: document.getElementById('elapsedMeta'),
+    statusText: document.getElementById('statusText'),
+    charCount: document.getElementById('charCount'),
+    historyList: document.getElementById('historyList'),
+    historyEmpty: document.getElementById('historyEmpty'),
+    clearHistBtn: document.getElementById('clearHistBtn'),
+    toast: document.getElementById('toast'),
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg
+    el.toast.classList.add('show')
+    clearTimeout(showToast._t)
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 1600)
+  }
+
+  function syncTheme() {
+    document.documentElement.classList.toggle('dark', Boolean(api?.isDarkColors?.()))
+  }
+
+  async function refreshAdminConfig() {
+    if (window.cctools?.adminConfig?.get) {
+      try {
+        const res = await window.cctools.adminConfig.get()
+        state.adminValues = res?.values || {}
+        state.adminSecrets = res?.configuredSecrets || {}
+      } catch {
+        // ignore
+      }
+    }
+    return checkConfigBanner()
+  }
+
+  function resolveConfig() {
+    const baseUrl = String(state.adminValues.apiBaseUrl || DEV.apiBaseUrl || 'https://opencode.ai/zen/go/v1').trim()
+    const model = String(state.adminValues.model || DEV.model || 'minimax-m3').trim()
+    const hasServerKey = Boolean(state.adminSecrets.apiKey)
+    const localKey = String(DEV.apiKey || '').trim()
+    return {
+      apiBaseUrl: baseUrl,
+      model,
+      hasServerKey,
+      localKey,
+      configured: hasServerKey || Boolean(localKey),
+      maxImageEdge: Math.max(640, Math.min(2560, Number(DEV.maxImageEdge) || 1280)),
+      jpegQuality: Math.max(0.5, Math.min(0.95, Number(DEV.jpegQuality) || 0.78)),
+      timeoutMs: Math.max(10000, Number(DEV.timeoutMs) || 45000),
+    }
+  }
+
+  function checkConfigBanner() {
+    const cfg = resolveConfig()
+    const hasNativeOcr = typeof window.liteToolsOcr === 'function'
+    el.cfgNotice.classList.toggle('hidden', cfg.configured || hasNativeOcr)
+    return cfg
+  }
+
+  function updateCharCount() {
+    el.charCount.textContent = `${(el.resultBox.value || '').length} 字符`
+  }
+
+  function setStatus(text, kind = '') {
+    el.statusText.textContent = text
+    el.statusText.className = kind === 'ok' ? 'status-ok' : kind === 'err' ? 'status-err' : ''
+  }
+
+  // 发送前等比压缩大图（显著降低上传体积与 AI 视觉解码耗时）
+  function compressImage(dataUrl, maxEdge, quality) {
+    return new Promise((resolve) => {
+      const img = new Image()
+      img.onload = () => {
+        const w = img.naturalWidth || img.width
+        const h = img.naturalHeight || img.height
+        const scale = Math.min(1, maxEdge / Math.max(w, h, 1))
+        const tw = Math.max(1, Math.round(w * scale))
+        const th = Math.max(1, Math.round(h * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = tw
+        canvas.height = th
+        const ctx = canvas.getContext('2d')
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0, 0, tw, th)
+        ctx.drawImage(img, 0, 0, tw, th)
+        const out = canvas.toDataURL('image/jpeg', quality)
+        resolve({ url: out, origW: w, origH: h, outW: tw, outH: th })
+      }
+      img.onerror = () => resolve({ url: dataUrl, origW: 0, origH: 0, outW: 0, outH: 0 })
+      img.src = dataUrl
+    })
+  }
+
+  async function makeThumb(dataUrl) {
+    const res = await compressImage(dataUrl, 96, 0.72)
+    return res.url
+  }
+
+  async function loadImage(dataUrl, autoRun = true) {
+    if (!dataUrl || !String(dataUrl).startsWith('data:image/')) {
+      showToast('不支持的图片格式')
+      return
+    }
+    const cfg = checkConfigBanner()
+    state.imageDataUrl = dataUrl
+    el.previewImg.src = dataUrl
+    el.previewImg.classList.remove('hidden')
+    el.dropHint.classList.add('hidden')
+    el.runBtn.disabled = false
+
+    const comp = await compressImage(dataUrl, cfg.maxImageEdge, cfg.jpegQuality)
+    state.compressedDataUrl = comp.url
+    if (comp.origW && comp.origH) {
+      const kb = Math.round((comp.url.length * 0.75) / 1024)
+      el.imgMeta.textContent = `${comp.origW} × ${comp.origH} → ${comp.outW} × ${comp.outH}（~${kb} KB）`
+    } else {
+      el.imgMeta.textContent = '已加载图片'
+    }
+
+    if (autoRun) await runOcr()
+  }
+
+  async function runOcr() {
+    if (state.running || !state.compressedDataUrl) return
+    // 优先复用内存缓存配置；若未配置 AI Key 则使用 LiteTools 原生 macOS Vision 离线 OCR
+    let cfg = resolveConfig()
+    const hasNativeOcr = typeof window.liteToolsOcr === 'function'
+    if (!cfg.configured && !hasNativeOcr) {
+      cfg = await refreshAdminConfig()
+    }
+    const useNativeVision = hasNativeOcr && (!cfg.configured || state.mode === 'plain' || state.mode === 'layout')
+    if (!cfg.configured && !useNativeVision) {
+      setStatus('请先在后台参数或 config.js 中配置 API Key', 'err')
+      showToast('尚未配置 API Key')
+      return
+    }
+
+    state.running = true
+    el.runBtn.disabled = true
+    el.runBtn.textContent = '识别中…'
+    el.elapsedMeta.textContent = ''
+    el.ocrLoading?.classList.remove('hidden')
+    const engineLabel = useNativeVision ? 'macOS Vision 本地引擎' : cfg.model
+    if (el.ocrLoadingText) el.ocrLoadingText.textContent = `正在使用 ${engineLabel} 识别文字…`
+    if (el.ocrTimer) el.ocrTimer.textContent = '0.0s'
+    setStatus(`正在使用 ${engineLabel} 识别…`)
+    const startedAt = performance.now()
+    const timerHandle = setInterval(() => {
+      if (el.ocrTimer) el.ocrTimer.textContent = `${((performance.now() - startedAt) / 1000).toFixed(1)}s`
+    }, 100)
+
+    try {
+      let text = ''
+      if (useNativeVision) {
+        const res = await window.liteToolsOcr(state.imageDataUrl, state.mode)
+        if (!res || res.error) {
+          throw new Error(res?.error || '本地 Vision 识别失败')
+        }
+        text = String(res.text || '').trim()
+      } else {
+        const endpoint = `${cfg.apiBaseUrl.replace(/\/+$/, '')}/chat/completions`
+        const body = {
+          model: cfg.model,
+          temperature: 0.1,
+          thinking: { type: 'disabled' },
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: PROMPTS[state.mode] || PROMPTS.plain },
+                { type: 'image_url', image_url: { url: state.compressedDataUrl } },
+              ],
+            },
+          ],
+        }
+        const headers = {
+          'Content-Type': 'application/json',
+          Authorization: cfg.hasServerKey ? 'Bearer {{adminSecret:apiKey}}' : `Bearer ${cfg.localKey}`,
+        }
+
+        let data
+        if (window.cctools?.http?.request) {
+          const res = await window.cctools.http.request({
+            url: endpoint,
+            method: 'POST',
+            headers,
+            body,
+            timeout: cfg.timeoutMs,
+          })
+          if (!res || res.status >= 400) {
+            const msg = res?.json?.error?.message || res?.text || `HTTP ${res?.status || 'ERR'}`
+            throw new Error(msg)
+          }
+          data = res.json || JSON.parse(res.text || '{}')
+        } else {
+          const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(body),
+          })
+          const raw = await resp.text()
+          if (!resp.ok) throw new Error(raw.slice(0, 200))
+          data = JSON.parse(raw)
+        }
+
+        const content = data?.choices?.[0]?.message?.content
+        text = Array.isArray(content)
+          ? content.map((x) => (typeof x === 'string' ? x : x?.text || '')).join('\n').trim()
+          : String(content || '').trim()
+      }
+
+      const costSec = ((performance.now() - startedAt) / 1000).toFixed(2)
+      el.resultBox.value = text
+      el.elapsedMeta.textContent = `耗时 ${costSec}s`
+      updateCharCount()
+
+      if (text) {
+        const modeHint = useNativeVision && (state.mode === 'table' || state.mode === 'translate')
+          ? '（本地 Vision 提取；表格/翻译需在 config.js 配 AI Key）'
+          : ''
+        setStatus(`识别完成（${engineLabel}）${modeHint}`, 'ok')
+        if (el.autoCopyChk.checked) {
+          api?.copyText?.(text)
+          showToast(`已识别并复制（${costSec}s）`)
+        } else {
+          showToast(`识别完成（${costSec}s）`)
+        }
+        await pushHistory(text, state.imageDataUrl)
+      } else {
+        setStatus('模型未返回文字（请确认所选模型支持视觉输入）', 'err')
+      }
+    } catch (err) {
+      const costSec = ((performance.now() - startedAt) / 1000).toFixed(2)
+      el.elapsedMeta.textContent = `${costSec}s`
+      setStatus(`识别失败：${err.message || err}`, 'err')
+      showToast('识别失败，请检查模型或网络')
+    } finally {
+      clearInterval(timerHandle)
+      el.ocrLoading?.classList.add('hidden')
+      state.running = false
+      el.runBtn.disabled = !state.compressedDataUrl
+      el.runBtn.textContent = '重新识别'
+    }
+  }
+
+  async function loadHistory() {
+    try {
+      const doc = api?.db?.promises?.get
+        ? await api.db.promises.get(HIST_DOC_ID)
+        : api?.dbStorage?.getItem?.(HIST_DOC_ID)
+      state.history = Array.isArray(doc?.items) ? doc.items : []
+    } catch {
+      state.history = []
+    }
+    renderHistory()
+  }
+
+  async function saveHistory() {
+    try {
+      if (api?.db?.promises?.put) {
+        const existing = await api.db.promises.get(HIST_DOC_ID)
+        await api.db.promises.put({
+          _id: HIST_DOC_ID,
+          _rev: existing?._rev,
+          items: state.history,
+        })
+      } else {
+        api?.dbStorage?.setItem?.(HIST_DOC_ID, { items: state.history })
+      }
+    } catch {}
+  }
+
+  async function pushHistory(text, dataUrl) {
+    const thumb = await makeThumb(dataUrl)
+    const entry = {
+      id: String(Date.now()),
+      mode: state.mode,
+      text,
+      preview: text.replace(/\s+/g, ' ').slice(0, 24),
+      thumb,
+      ts: Date.now(),
+    }
+    state.history = [entry, ...state.history.filter((h) => h.text !== text)].slice(0, MAX_HISTORY)
+    await saveHistory()
+    renderHistory()
+  }
+
+  function renderHistory() {
+    el.historyEmpty.classList.toggle('hidden', state.history.length > 0)
+    el.clearHistBtn.classList.toggle('hidden', state.history.length === 0)
+    el.historyList.innerHTML = state.history
+      .map(
+        (h) => `
+          <div class="hist-chip" data-hid="${h.id}" title="${h.preview.replace(/"/g, '&quot;')}">
+            ${h.thumb ? `<img src="${h.thumb}" alt="" />` : ''}
+            <span>${h.preview.replace(/</g, '&lt;')}</span>
+          </div>
+        `,
+      )
+      .join('')
+  }
+
+  // 事件绑定
+  el.modes.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-btn[data-mode]')
+    if (!btn) return
+    state.mode = btn.dataset.mode
+    for (const b of el.modes.querySelectorAll('.mode-btn')) {
+      b.classList.toggle('active', b === btn)
+    }
+    if (state.compressedDataUrl && !state.running) runOcr()
+  })
+
+  function pickImageFile() {
+    // 优先使用宿主原生 showOpenDialog（对齐 uTools，系统弹窗期间不会触发主窗失焦隐藏）
+    if (api?.showOpenDialog && typeof require === 'function') {
+      try {
+        const paths = api.showOpenDialog({
+          title: '选择要识别的图片',
+          properties: ['openFile'],
+          filters: [{ name: '图片文件', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'] }],
+        })
+        if (Array.isArray(paths) && paths[0]) {
+          const fs = require('fs')
+          const p = paths[0]
+          const ext = String(p.split('.').pop() || 'png').toLowerCase()
+          const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : 'image/png'
+          const b64 = fs.readFileSync(p).toString('base64')
+          loadImage(`data:${mime};base64,${b64}`, true)
+        }
+        return
+      } catch {
+        // 回落至 input[type=file]
+      }
+    }
+    el.fileInput.click()
+  }
+
+  document.getElementById('captureBtn')?.addEventListener('click', async () => {
+    if (typeof window.liteToolsCaptureScreen === 'function') {
+      const dataUrl = await window.liteToolsCaptureScreen()
+      if (dataUrl) {
+        loadImage(dataUrl, true)
+      }
+    } else {
+      showToast('当前环境不支持原生截图')
+    }
+  })
+
+  el.pickBtn.addEventListener('click', pickImageFile)
+  document.getElementById('stagePickBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation()
+    pickImageFile()
+  })
+  document.getElementById('pasteClipBtn')?.addEventListener('click', async (e) => {
+    e.stopPropagation()
+    try {
+      if (typeof window.liteToolsReadClipboardImage === 'function') {
+        const dataUrl = await window.liteToolsReadClipboardImage()
+        if (dataUrl) {
+          loadImage(dataUrl, true)
+          return
+        }
+      }
+      if (navigator.clipboard?.read) {
+        const items = await navigator.clipboard.read()
+        for (const it of items) {
+          const imgType = it.types.find((t) => t.startsWith('image/'))
+          if (imgType) {
+            const blob = await it.getType(imgType)
+            const reader = new FileReader()
+            reader.onload = () => loadImage(String(reader.result || ''), true)
+            reader.readAsDataURL(blob)
+            return
+          }
+        }
+      }
+      showToast('剪贴板中暂无图片，请先截图或复制图片')
+    } catch {
+      el.imgStage.focus()
+      showToast('请直接按 Ctrl/Cmd+V 粘贴图片')
+    }
+  })
+  el.imgStage.addEventListener('click', () => {
+    // 仅聚焦用于 Ctrl/Cmd+V 粘贴，不再自动拉起系统文件框
+    el.imgStage.focus()
+  })
+  el.fileInput.addEventListener('change', (e) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    const reader = new FileReader()
+    reader.onload = () => loadImage(String(reader.result || ''), true)
+    reader.readAsDataURL(f)
+    el.fileInput.value = ''
+  })
+
+  el.imgStage.addEventListener('dragover', (e) => {
+    e.preventDefault()
+    el.imgStage.classList.add('dragover')
+  })
+  el.imgStage.addEventListener('dragleave', () => el.imgStage.classList.remove('dragover'))
+  el.imgStage.addEventListener('drop', (e) => {
+    e.preventDefault()
+    el.imgStage.classList.remove('dragover')
+    const f = Array.from(e.dataTransfer?.files || []).find((x) => x.type.startsWith('image/'))
+    if (!f) return
+    const reader = new FileReader()
+    reader.onload = () => loadImage(String(reader.result || ''), true)
+    reader.readAsDataURL(f)
+  })
+
+  window.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items || []
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const file = it.getAsFile()
+        if (file) {
+          const reader = new FileReader()
+          reader.onload = () => loadImage(String(reader.result || ''), true)
+          reader.readAsDataURL(file)
+          e.preventDefault()
+          return
+        }
+      }
+    }
+  })
+
+  el.runBtn.addEventListener('click', () => runOcr())
+  el.copyBtn.addEventListener('click', () => {
+    const txt = el.resultBox.value || ''
+    if (!txt) return
+    api?.copyText?.(txt)
+    showToast('已复制识别文本')
+  })
+  el.resultBox.addEventListener('input', updateCharCount)
+
+  el.historyList.addEventListener('click', (e) => {
+    const chip = e.target.closest('.hist-chip[data-hid]')
+    if (!chip) return
+    const hit = state.history.find((h) => h.id === chip.dataset.hid)
+    if (!hit) return
+    el.resultBox.value = hit.text || ''
+    updateCharCount()
+    if (hit.thumb) {
+      el.previewImg.src = hit.thumb
+      el.previewImg.classList.remove('hidden')
+      el.dropHint.classList.add('hidden')
+    }
+    setStatus('已恢复历史记录')
+  })
+
+  el.clearHistBtn.addEventListener('click', async () => {
+    state.history = []
+    await saveHistory()
+    renderHistory()
+    showToast('已清空识别历史')
+  })
+
+  let lastAutoClipSig = ''
+  async function tryAutoReadClipboardImage() {
+    if (typeof window.liteToolsReadClipboardImage !== 'function') return
+    try {
+      const dataUrl = await window.liteToolsReadClipboardImage()
+      if (!dataUrl || !String(dataUrl).startsWith('data:image/')) return
+      const sig = `${dataUrl.length}:${dataUrl.slice(0, 96)}`
+      if (sig === lastAutoClipSig && state.imageDataUrl) return
+      lastAutoClipSig = sig
+      await loadImage(dataUrl, true)
+    } catch {
+      // 剪贴板无图片时静默跳过
+    }
+  }
+  window.__liteToolsTryClipboardOcr = tryAutoReadClipboardImage
+
+  // 初始化
+  el.autoCopyChk.checked = DEV.autoCopy !== false
+  syncTheme()
+  refreshAdminConfig()
+  loadHistory()
+  tryAutoReadClipboardImage()
+
+  window.cctools?.events?.on?.('adminConfig.updated', () => {
+    refreshAdminConfig()
+  })
+
+  if (api?.onPluginEnter) {
+    api.onPluginEnter((action) => {
+      syncTheme()
+      refreshAdminConfig()
+      if (action?.type === 'img' && action.payload && String(action.payload).startsWith('data:image/')) {
+        loadImage(action.payload, true)
+      }
+    })
+  }
+})()
+</script>
+</body>
+</html>

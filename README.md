@@ -10,6 +10,8 @@
 - **系统设置直达**：内置 30+ 常用 macOS 系统设置面板与隐私子项（Wi-Fi、蓝牙、网络、隐私与安全性、完全磁盘访问、键盘、显示器等），支持中英文与拼音直达。
 - **内嵌简易计算器**：在搜索框直接输入算式（支持 `+ - * / ^ % ()` 及 `sqrt()`、`abs()`、`round()`、`pi` 等），实时置顶计算结果，`⏎` 直接复制到剪贴板。
 - **内置 JSON 处理工具**：基于 `WKWebView`（关闭窗口即释放），默认进入 JSON 格式化（格式化、压缩、非标准 JSON 修复、转义、URL / Unicode 编解码、JS 过滤），顶部可一键切换 JSON 对比（Diff）。
+- **OCR 文字识别**：接入 macOS 原生 `Vision` 框架离线高精度识别中英文，支持「提取纯文字 / 保留排版」、原生框选截图识别（`screencapture -i`）、拖拽/选图，以及打开时自动读取剪贴板图片。
+- **中英互译**：支持自动检测中英文互译与历史记录；默认零配置可用，支持手动切换模式（`自动：Google 翻译 → MyMemory → Apple 系统离线兜底`、`系统离线（macOS 15+ 断网可用）`、`Google 翻译`、`MyMemory`）。
 - **菜单栏常驻**：无 Dock 图标，提供托盘快捷入口与偏好设置（自定义全局快捷键、开机自启、剪贴板条数上限）。
 
 ## 快捷键
@@ -69,7 +71,10 @@ LiteTools/
 ├── build.sh                          # release 编译、Info.plist 生成与签名打包脚本
 ├── Resources/
 │   ├── AppIcon.icns                  # macOS 应用图标
-│   └── plugins/jsonedit/             # 内置 JSON 格式化与对比前端资源
+│   └── plugins/
+│       ├── jsonedit/                 # 内置 JSON 格式化与对比前端资源
+│       ├── ocr/                      # OCR 文字识别前端资源
+│       └── translate/                # 中英互译前端资源
 └── Sources/LiteTools/
     ├── LiteToolsApp.swift            # 应用入口、菜单栏、主菜单快捷键与面板调度
     ├── FloatingPanel.swift           # 悬浮搜索框 NSPanel 封装
@@ -82,5 +87,6 @@ LiteTools/
     ├── FileSearcher.swift            # Spotlight + 下载/桌面浅层直扫文件搜索
     ├── SystemSettingsSearcher.swift  # 系统设置面板 URL Scheme 映射与检索
     ├── ClipboardManager.swift        # 剪贴板文本/图片监听与持久化
-    └── PluginWindowController.swift  # WKWebView 插件窗口管理与桥接
+    ├── OfflineTranslator.swift       # macOS 15+ Apple 原生离线翻译封装
+    └── PluginWindowController.swift  # WKWebView 插件窗口管理、Vision OCR 与翻译桥接
 ```

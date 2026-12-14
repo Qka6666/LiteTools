@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>中英互译</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f7f9fc;
+    --card: #ffffff;
+    --border: #e5e9f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --muted-2: #94a3b8;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --danger: #dc2626;
+    --ok: #059669;
+    --warn-bg: #fffbeb;
+    --warn-bd: #fde68a;
+    --warn-tx: #92400e;
+  }
+  html.dark {
+    --bg: #141821;
+    --panel: #1b212d;
+    --card: #1f2633;
+    --border: #2a3345;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --muted-2: #64748b;
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --danger: #f87171;
+    --ok: #34d399;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --warn-bd: rgba(245, 158, 11, 0.3);
+    --warn-tx: #fcd34d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .app {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .lang-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lang-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .lang-mode-btn {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .lang-mode-btn:hover { color: var(--text); background: var(--panel); }
+  .lang-mode-btn.active {
+    color: var(--primary);
+    border-color: rgba(37, 99, 235, 0.28);
+    background: var(--primary-soft);
+    font-weight: 500;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .engine-select {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+  }
+  .btn {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .btn:hover { background: var(--panel); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn.primary:hover { background: var(--primary-hover); }
+  .chk-auto {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  /* 配置提示 */
+  .notice {
+    margin: 8px 14px 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-bd);
+    color: var(--warn-tx);
+    font-size: 12px;
+    line-height: 1.45;
+    flex-shrink: 0;
+  }
+  .notice.hidden { display: none; }
+  .notice code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.06);
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 11.5px;
+  }
+
+  /* 主翻译工作区 */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  @media (max-width: 640px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+  }
+  .pane {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .pane-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .pane-title { font-weight: 600; color: var(--text); }
+  .pane-meta { font-size: 11px; color: var(--muted-2); }
+  .text-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .area {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 12px 13px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .area::placeholder { color: var(--muted-2); }
+  .pane-ft {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 11px;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .status-ok { color: var(--ok); font-weight: 600; }
+  .status-err { color: var(--danger); font-weight: 500; }
+
+  /* 翻译中动效层 */
+  .trans-loading {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+    z-index: 5;
+  }
+  .trans-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .trans-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    animation: trans-slide 1.2s ease-in-out infinite;
+  }
+  .trans-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    animation: trans-spin 0.72s linear infinite;
+  }
+  .skel {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+    background-size: 220% 100%;
+    animation: trans-shimmer 1.3s ease-in-out infinite;
+  }
+  .skel.w88 { width: 88%; }
+  .skel.w72 { width: 72%; }
+  .skel.w54 { width: 54%; }
+  @keyframes trans-spin { to { transform: rotate(360deg); } }
+  @keyframes trans-slide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+  }
+  @keyframes trans-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  /* 底部历史 */
+  .history-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .history-lbl { font-size: 11.5px; color: var(--muted-2); flex-shrink: 0; }
+  .hist-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 11.5px;
+    cursor: pointer;
+    max-width: 210px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-chip:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .hist-clear {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--muted-2);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .hist-clear:hover { color: var(--danger); }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="lang-bar">
+      <span id="dirBadge" class="lang-pill">自动检测</span>
+      <button id="modeAutoBtn" type="button" class="lang-mode-btn active">自动</button>
+      <button id="modeZhEnBtn" type="button" class="lang-mode-btn">中 → 英</button>
+      <button id="modeEnZhBtn" type="button" class="lang-mode-btn">英 → 中</button>
+      <button id="swapBtn" type="button" class="btn" style="height:26px;padding:0 8px" title="交换原文与译文">⇄</button>
+    </div>
+    <div class="top-actions">
+      <select id="engineSelect" class="engine-select" title="选择翻译模式">
+        <option value="auto">自动（在线+离线兜底）</option>
+        <option value="offline">系统离线（断网可用）</option>
+        <option value="google">Google 翻译</option>
+        <option value="mymemory">MyMemory</option>
+      </select>
+      <label class="chk-auto" title="输入停顿约 0.5 秒自动翻译">
+        <input id="autoRunChk" type="checkbox" checked />
+        <span>实时翻译</span>
+      </label>
+      <label class="chk-auto" title="翻译完成后自动复制到剪贴板">
+        <input id="autoCopyChk" type="checkbox" />
+        <span>自动复制</span>
+      </label>
+      <button id="clearBtn" type="button" class="btn">清空</button>
+      <button id="runBtn" type="button" class="btn primary">翻译</button>
+    </div>
+  </div>
+
+  <div id="cfgNotice" class="notice hidden">
+    尚未在后台配置 API Key：请开发者或管理员打开 Web 后台 <code>我的插件 → 中英互译 → 后台参数</code>，填写 <code>AI 接口地址</code>、<code>API Key</code> 与 <code>模型 ID</code> 保存即可即时生效（无需重新发版）。
+  </div>
+
+  <div class="workspace">
+    <div class="pane">
+      <div class="pane-hd">
+        <span id="srcTitle" class="pane-title">原文（自动检测）</span>
+        <span id="srcHint" class="pane-meta">Ctrl/Cmd + Enter 立即翻译</span>
+      </div>
+      <div class="text-body">
+        <textarea id="srcBox" class="area" placeholder="输入或粘贴中文 / 英文，自动检测语种并翻译…" autofocus></textarea>
+      </div>
+      <div class="pane-ft">
+        <span id="detectText">等待输入</span>
+        <span id="srcCount">0 字符</span>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-hd">
+        <span id="dstTitle" class="pane-title">译文</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span id="elapsedMeta" class="pane-meta"></span>
+          <button id="copyBtn" type="button" class="btn" style="height:24px;padding:0 9px">复制译文</button>
+        </div>
+      </div>
+      <div class="text-body">
+        <textarea id="dstBox" class="area" readonly placeholder="翻译结果将显示在这里…"></textarea>
+        <div id="transLoading" class="trans-loading hidden" aria-live="polite">
+          <div class="trans-bar"></div>
+          <div class="trans-head">
+            <span class="spinner"></span>
+            <span id="loadingText">正在翻译…</span>
+            <span id="loadingTimer" class="pane-meta" style="margin-left:auto;font-variant-numeric:tabular-nums">0.0s</span>
+          </div>
+          <div class="skel w88"></div>
+          <div class="skel w72"></div>
+          <div class="skel w54"></div>
+        </div>
+      </div>
+      <div class="pane-ft">
+        <span id="statusText">就绪</span>
+        <span id="dstCount">0 字符</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="history-bar">
+    <span class="history-lbl">最近记录：</span>
+    <span id="historyEmpty" class="history-lbl" style="opacity:.7">暂无记录</span>
+    <div id="historyList" style="display:flex;align-items:center;gap:6px"></div>
+    <button id="clearHistBtn" type="button" class="hist-clear hidden">清空</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  const api = window.cctools || window.utools
+  const HIST_DOC_ID = 'ai-translate:history'
+  const MAX_HISTORY = 12
+
+  const state = {
+    mode: 'auto', // 'auto' | 'zh2en' | 'en2zh'
+    running: false,
+    lastSrc: '',
+    lastDir: '',
+    seq: 0,
+    debounceTimer: null,
+    history: [],
+    adminValues: {},
+    adminSecrets: {},
+  }
+
+  const el = {
+    dirBadge: document.getElementById('dirBadge'),
+    modeAutoBtn: document.getElementById('modeAutoBtn'),
+    modeZhEnBtn: document.getElementById('modeZhEnBtn'),
+    modeEnZhBtn: document.getElementById('modeEnZhBtn'),
+    swapBtn: document.getElementById('swapBtn'),
+    autoRunChk: document.getElementById('autoRunChk'),
+    autoCopyChk: document.getElementById('autoCopyChk'),
+    clearBtn: document.getElementById('clearBtn'),
+    runBtn: document.getElementById('runBtn'),
+    engineSelect: document.getElementById('engineSelect'),
+    cfgNotice: document.getElementById('cfgNotice'),
+    srcTitle: document.getElementById('srcTitle'),
+    dstTitle: document.getElementById('dstTitle'),
+    srcBox: document.getElementById('srcBox'),
+    dstBox: document.getElementById('dstBox'),
+    detectText: document.getElementById('detectText'),
+    srcCount: document.getElementById('srcCount'),
+    dstCount: document.getElementById('dstCount'),
+    elapsedMeta: document.getElementById('elapsedMeta'),
+    statusText: document.getElementById('statusText'),
+    copyBtn: document.getElementById('copyBtn'),
+    transLoading: document.getElementById('transLoading'),
+    loadingText: document.getElementById('loadingText'),
+    loadingTimer: document.getElementById('loadingTimer'),
+    historyList: document.getElementById('historyList'),
+    historyEmpty: document.getElementById('historyEmpty'),
+    clearHistBtn: document.getElementById('clearHistBtn'),
+    toast: document.getElementById('toast'),
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg
+    el.toast.classList.add('show')
+    clearTimeout(showToast._t)
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 1500)
+  }
+
+  function syncTheme() {
+    document.documentElement.classList.toggle('dark', Boolean(api?.isDarkColors?.()))
+  }
+
+  function detectDirection(text) {
+    if (state.mode === 'zh2en') return 'zh2en'
+    if (state.mode === 'en2zh') return 'en2zh'
+    const clean = String(text || '').trim()
+    if (!clean) return ''
+    const cjk = (clean.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length
+    const latin = (clean.match(/[A-Za-z]/g) || []).length
+    if (cjk === 0 && latin === 0) return 'en2zh'
+    // 只要中文占比 >= 20% 或中文字符不少于英文字符，优先判为中译英
+    if (cjk > 0 && (cjk >= latin * 0.25 || latin === 0)) return 'zh2en'
+    return 'en2zh'
+  }
+
+  function updateDirectionUI(text) {
+    const dir = detectDirection(text)
+    if (dir === 'zh2en') {
+      el.dirBadge.textContent = '中 → 英'
+      el.srcTitle.textContent = state.mode === 'auto' ? '原文（检测到中文）' : '中文原文'
+      el.dstTitle.textContent = '英文译文'
+      el.detectText.textContent = state.mode === 'auto' ? '已自动识别为中文' : '手动：中译英'
+    } else if (dir === 'en2zh') {
+      el.dirBadge.textContent = '英 → 中'
+      el.srcTitle.textContent = state.mode === 'auto' ? '原文（检测到英文）' : '英文原文'
+      el.dstTitle.textContent = '中文译文'
+      el.detectText.textContent = state.mode === 'auto' ? '已自动识别为英文' : '手动：英译中'
+    } else {
+      el.dirBadge.textContent = '自动检测'
+      el.srcTitle.textContent = '原文（自动检测）'
+      el.dstTitle.textContent = '译文'
+      el.detectText.textContent = '等待输入'
+    }
+    el.srcCount.textContent = `${String(text || '').length} 字符`
+    el.dstCount.textContent = `${(el.dstBox.value || '').length} 字符`
+    return dir
+  }
+
+  function setMode(mode) {
+    state.mode = mode
+    el.modeAutoBtn.classList.toggle('active', mode === 'auto')
+    el.modeZhEnBtn.classList.toggle('active', mode === 'zh2en')
+    el.modeEnZhBtn.classList.toggle('active', mode === 'en2zh')
+    updateDirectionUI(el.srcBox.value)
+    if (el.srcBox.value.trim()) runTranslate(true)
+  }
+
+  function resolveConfig() {
+    const baseUrl = String(state.adminValues.apiBaseUrl || 'https://opencode.ai/zen/go/v1').trim()
+    const model = String(state.adminValues.model || 'deepseek-v4.1-flash').trim()
+    const hasServerKey = Boolean(state.adminSecrets.apiKey)
+    return { apiBaseUrl: baseUrl, model, hasServerKey, configured: hasServerKey }
+  }
+
+  function checkConfigBanner() {
+    const cfg = resolveConfig()
+    const hasNative = typeof window.liteToolsTranslate === 'function'
+    el.cfgNotice.classList.toggle('hidden', cfg.configured || hasNative)
+    return cfg
+  }
+
+  async function refreshAdminConfig() {
+    if (window.cctools?.adminConfig?.get) {
+      try {
+        const res = await window.cctools.adminConfig.get()
+        state.adminValues = res?.values || {}
+        state.adminSecrets = res?.configuredSecrets || {}
+      } catch {}
+    }
+    return checkConfigBanner()
+  }
+
+  function setStatus(text, kind = '') {
+    el.statusText.textContent = text
+    el.statusText.className = kind === 'ok' ? 'status-ok' : kind === 'err' ? 'status-err' : ''
+  }
+
+  async function runTranslate(force = false) {
+    const src = String(el.srcBox.value || '').trim()
+    if (!src) {
+      el.dstBox.value = ''
+      el.elapsedMeta.textContent = ''
+      setStatus('就绪')
+      updateDirectionUI('')
+      return
+    }
+    const dir = updateDirectionUI(src)
+    if (!force && src === state.lastSrc && dir === state.lastDir && el.dstBox.value) {
+      return
+    }
+
+    let cfg = resolveConfig()
+    const hasNative = typeof window.liteToolsTranslate === 'function'
+    if (!cfg.configured && !hasNative) cfg = await refreshAdminConfig()
+    if (!cfg.configured && !hasNative) {
+      setStatus('请先在后台配置 API Key', 'err')
+      showToast('后台尚未配置 API Key')
+      return
+    }
+
+    const mySeq = ++state.seq
+    state.running = true
+    el.runBtn.disabled = true
+    el.transLoading.classList.remove('hidden')
+    el.loadingText.textContent = dir === 'zh2en' ? '正在翻译为英文…' : '正在翻译为中文…'
+    el.loadingTimer.textContent = '0.0s'
+    const selectedEngine = el.engineSelect?.value || 'auto'
+    const engineMap = {
+      auto: '自动（Google → MyMemory → 系统离线）',
+      offline: 'Apple 系统离线',
+      google: 'Google 翻译',
+      mymemory: 'MyMemory',
+    }
+    const engineLabel = cfg.configured ? cfg.model : (engineMap[selectedEngine] || 'LiteTools 翻译')
+    setStatus(`正在使用 ${engineLabel}…`)
+    const startedAt = performance.now()
+    const timerHandle = setInterval(() => {
+      if (mySeq === state.seq) {
+        el.loadingTimer.textContent = `${((performance.now() - startedAt) / 1000).toFixed(1)}s`
+      }
+    }, 100)
+
+    const systemPrompt = dir === 'zh2en'
+      ? '你是专业的中英翻译助手。请将用户输入的中文准确、自然、地道地翻译为英文。只输出最终译文，不要添加任何解释、引号或前缀。保留原有换行和段落结构。'
+      : '你是专业的英中翻译助手。请将用户输入的英文准确、自然、地道地翻译为简体中文。只输出最终译文，不要添加任何解释、引号或前缀。保留原有换行和段落结构。'
+
+    try {
+      let text = ''
+      let usedEngine = engineLabel
+      if (hasNative && !cfg.configured) {
+        const res = await window.liteToolsTranslate(src, dir, selectedEngine)
+        if (mySeq !== state.seq) return
+        if (!res || res.error) {
+          throw new Error(res?.error || '翻译服务请求失败')
+        }
+        text = String(res.text || '').trim()
+        usedEngine = res.engine || 'Google / MyMemory'
+      } else {
+        const endpoint = `${cfg.apiBaseUrl.replace(/\/+$/, '')}/chat/completions`
+        const body = {
+          model: cfg.model,
+          temperature: 0.2,
+          thinking: { type: 'disabled' },
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: src },
+          ],
+        }
+        const headers = {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer {{adminSecret:apiKey}}',
+        }
+
+        const res = await window.cctools.http.request({
+          url: endpoint,
+          method: 'POST',
+          headers,
+          body,
+          timeout: 30000,
+        })
+        if (mySeq !== state.seq) return
+        if (!res || res.status >= 400) {
+          const msg = res?.json?.error?.message || res?.text || `HTTP ${res?.status || 'ERR'}`
+          throw new Error(msg)
+        }
+        const data = res.json || JSON.parse(res.text || '{}')
+        const content = data?.choices?.[0]?.message?.content
+        text = Array.isArray(content)
+          ? content.map((x) => (typeof x === 'string' ? x : x?.text || '')).join('\n').trim()
+          : String(content || '').trim()
+      }
+
+      const costSec = ((performance.now() - startedAt) / 1000).toFixed(2)
+      el.dstBox.value = text
+      el.dstCount.textContent = `${text.length} 字符`
+      el.elapsedMeta.textContent = `耗时 ${costSec}s`
+      state.lastSrc = src
+      state.lastDir = dir
+
+      if (text) {
+        setStatus(`完成（${usedEngine}）`, 'ok')
+        if (el.autoCopyChk.checked) {
+          lastAutoClipDst = text
+          api?.copyText?.(text)
+          showToast(`已翻译并复制（${costSec}s）`)
+        }
+        await pushHistory(src, text, dir)
+      } else {
+        setStatus('翻译结果为空', 'err')
+      }
+    } catch (err) {
+      if (mySeq !== state.seq) return
+      const costSec = ((performance.now() - startedAt) / 1000).toFixed(2)
+      el.elapsedMeta.textContent = `${costSec}s`
+      setStatus(`翻译失败：${err.message || err}`, 'err')
+    } finally {
+      clearInterval(timerHandle)
+      if (mySeq === state.seq) {
+        state.running = false
+        el.runBtn.disabled = false
+        el.transLoading.classList.add('hidden')
+      }
+    }
+  }
+
+  function scheduleTranslate() {
+    clearTimeout(state.debounceTimer)
+    updateDirectionUI(el.srcBox.value)
+    if (!el.srcBox.value.trim()) {
+      el.dstBox.value = ''
+      el.dstCount.textContent = '0 字符'
+      el.elapsedMeta.textContent = ''
+      setStatus('就绪')
+      return
+    }
+    if (!el.autoRunChk.checked) return
+    state.debounceTimer = setTimeout(() => runTranslate(false), 550)
+  }
+
+  async function loadHistory() {
+    try {
+      const doc = api?.db?.promises?.get
+        ? await api.db.promises.get(HIST_DOC_ID)
+        : api?.dbStorage?.getItem?.(HIST_DOC_ID)
+      state.history = Array.isArray(doc?.items) ? doc.items : []
+    } catch {
+      state.history = []
+    }
+    renderHistory()
+  }
+
+  async function saveHistory() {
+    try {
+      if (api?.db?.promises?.put) {
+        const existing = await api.db.promises.get(HIST_DOC_ID)
+        await api.db.promises.put({ _id: HIST_DOC_ID, _rev: existing?._rev, items: state.history })
+      } else {
+        api?.dbStorage?.setItem?.(HIST_DOC_ID, { items: state.history })
+      }
+    } catch {}
+  }
+
+  async function pushHistory(src, dst, dir) {
+    const entry = {
+      id: String(Date.now()),
+      dir,
+      src,
+      dst,
+      preview: src.replace(/\s+/g, ' ').slice(0, 20),
+    }
+    state.history = [entry, ...state.history.filter((h) => h.src !== src)].slice(0, MAX_HISTORY)
+    await saveHistory()
+    renderHistory()
+  }
+
+  function renderHistory() {
+    el.historyEmpty.classList.toggle('hidden', state.history.length > 0)
+    el.clearHistBtn.classList.toggle('hidden', state.history.length === 0)
+    el.historyList.innerHTML = state.history
+      .map(
+        (h) => `<div class="hist-chip" data-hid="${h.id}" title="${String(h.src).replace(/"/g, '&quot;')}">${h.dir === 'zh2en' ? '中→英' : '英→中'} · ${String(h.preview).replace(/</g, '&lt;')}</div>`,
+      )
+      .join('')
+  }
+
+  // 事件绑定
+  el.modeAutoBtn.addEventListener('click', () => setMode('auto'))
+  el.modeZhEnBtn.addEventListener('click', () => setMode('zh2en'))
+  el.modeEnZhBtn.addEventListener('click', () => setMode('en2zh'))
+
+  el.swapBtn.addEventListener('click', () => {
+    const dst = el.dstBox.value.trim()
+    if (!dst) {
+      if (state.mode === 'zh2en') setMode('en2zh')
+      else if (state.mode === 'en2zh') setMode('zh2en')
+      return
+    }
+    el.srcBox.value = dst
+    el.dstBox.value = ''
+    state.lastSrc = ''
+    if (state.mode === 'zh2en') state.mode = 'en2zh'
+    else if (state.mode === 'en2zh') state.mode = 'zh2en'
+    el.modeAutoBtn.classList.toggle('active', state.mode === 'auto')
+    el.modeZhEnBtn.classList.toggle('active', state.mode === 'zh2en')
+    el.modeEnZhBtn.classList.toggle('active', state.mode === 'en2zh')
+    updateDirectionUI(dst)
+    runTranslate(true)
+  })
+
+  el.srcBox.addEventListener('input', scheduleTranslate)
+  el.srcBox.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault()
+      clearTimeout(state.debounceTimer)
+      runTranslate(true)
+    }
+  })
+
+  el.runBtn.addEventListener('click', () => {
+    clearTimeout(state.debounceTimer)
+    runTranslate(true)
+  })
+
+  el.clearBtn.addEventListener('click', () => {
+    clearTimeout(state.debounceTimer)
+    el.srcBox.value = ''
+    el.dstBox.value = ''
+    el.elapsedMeta.textContent = ''
+    state.lastSrc = ''
+    setStatus('就绪')
+    updateDirectionUI('')
+    el.srcBox.focus()
+  })
+
+  el.copyBtn.addEventListener('click', () => {
+    const txt = el.dstBox.value || ''
+    if (!txt) return
+    api?.copyText?.(txt)
+    showToast('已复制译文')
+  })
+
+  el.historyList.addEventListener('click', (e) => {
+    const chip = e.target.closest('.hist-chip[data-hid]')
+    if (!chip) return
+    const hit = state.history.find((h) => h.id === chip.dataset.hid)
+    if (!hit) return
+    el.srcBox.value = hit.src || ''
+    el.dstBox.value = hit.dst || ''
+    state.lastSrc = hit.src || ''
+    state.lastDir = hit.dir || ''
+    updateDirectionUI(hit.src || '')
+    setStatus('已恢复历史记录')
+  })
+
+  el.clearHistBtn.addEventListener('click', async () => {
+    state.history = []
+    await saveHistory()
+    renderHistory()
+    showToast('已清空记录')
+  })
+
+  // 初始化
+  try {
+    const savedEngine = localStorage.getItem('lt:translateEngine')
+    if (savedEngine && el.engineSelect?.querySelector(`option[value="${savedEngine}"]`)) {
+      el.engineSelect.value = savedEngine
+    }
+  } catch {}
+  el.engineSelect?.addEventListener('change', () => {
+    try { localStorage.setItem('lt:translateEngine', el.engineSelect.value) } catch {}
+    if (el.srcBox.value.trim()) runTranslate(true)
+  })
+  syncTheme()
+  refreshAdminConfig()
+  loadHistory()
+  setTimeout(() => el.srcBox.focus(), 50)
+  window.cctools?.events?.on?.('adminConfig.updated', () => refreshAdminConfig())
+
+  if (api?.onPluginEnter) {
+    api.onPluginEnter((action) => {
+      syncTheme()
+      if (action?.type === 'over' && action.payload) {
+        el.srcBox.value = String(action.payload)
+        state.lastSrc = ''
+        updateDirectionUI(el.srcBox.value)
+        runTranslate(true)
+      } else {
+        setTimeout(() => el.srcBox.focus(), 50)
+      }
+    })
+  }
+})()
+</script>
+</body>
+</html>
