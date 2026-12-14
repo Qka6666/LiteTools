@@ -8,6 +8,7 @@
 - **本机文件搜索**：结合 macOS Spotlight（`mdfind`）与 `~/Downloads` / `~/Desktop` 浅层直扫，平时零常驻索引内存；支持 `⏎` 直接打开与 `⌘⏎` 在 Finder 中定位。
 - **剪贴板历史（文本 + 图片）**：0.6 秒轻量监听，自动去重置顶并本地持久化（`~/Library/Application Support/LiteTools/`），图片以 PNG 独立存储并做缩略图缓存，默认保留 100 条。
 - **系统设置直达**：内置 30+ 常用 macOS 系统设置面板与隐私子项（Wi-Fi、蓝牙、网络、隐私与安全性、完全磁盘访问、键盘、显示器等），支持中英文与拼音直达。
+- **内嵌简易计算器**：在搜索框直接输入算式（支持 `+ - * / ^ % ()` 及 `sqrt()`、`abs()`、`round()`、`pi` 等），实时置顶计算结果，`⏎` 直接复制到剪贴板。
 - **内置 JSON 处理工具**：基于 `WKWebView`（关闭窗口即释放），默认进入 JSON 格式化（格式化、压缩、非标准 JSON 修复、转义、URL / Unicode 编解码、JS 过滤），顶部可一键切换 JSON 对比（Diff）。
 - **菜单栏常驻**：无 Dock 图标，提供托盘快捷入口与偏好设置（自定义全局快捷键、开机自启、剪贴板条数上限）。
 
@@ -77,6 +78,7 @@ LiteTools/
     ├── SettingsView.swift            # 偏好设置界面
     ├── LauncherView.swift            # 主搜索界面与结果渲染
     ├── AppScanner.swift              # 本机 .app 扫描与拼音匹配
+    ├── CalculatorEngine.swift        # 面板内嵌安全数学表达式求值器
     ├── FileSearcher.swift            # Spotlight + 下载/桌面浅层直扫文件搜索
     ├── SystemSettingsSearcher.swift  # 系统设置面板 URL Scheme 映射与检索
     ├── ClipboardManager.swift        # 剪贴板文本/图片监听与持久化
